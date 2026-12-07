@@ -12,7 +12,7 @@ LOG_DIR=/home/centos/metro
 DEVICE=/dev/vdc
 RUNNER=/usr/local/bin/fio_jitter_test.sh
 TAG="# fio_jitter_test"   # 用来在 crontab 里识别这条任务
-START_TIME="2026-12-05 00:00"   # 开始时间（VM 本地时区），按需修改
+START_TIME="2026-12-07 12:00"   # 开始时间（VM 本地时区），按需修改
 RUNTIME=43200                    # fio 运行时长，单位秒（12 小时）
 
 # ---------- 前置检查 ----------
