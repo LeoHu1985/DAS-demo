@@ -1,0 +1,30 @@
+All 12 runs finished normally at 2026-12-08 00:00 (`rc=0`). Each ran the full 12 hours, from 12:00 to 00:00, with 4 jobs at queue depth 32, 80% read and 20% write, on `/dev/vdc`. The tables below are 20-second averages, so the latency numbers are window averages, not per-IO values.
+
+**Per-VM results**
+
+| VM | Read IOPS | Write IOPS | Read BW (MiB/s) | Write BW (MiB/s) | Read lat avg (ms) | Write lat avg (ms) | IOPS variation (CV) |
+|---|---|---|---|---|---|---|---|
+| clone-01 | 17,148 | 4,286 | 67.0 | 16.7 | 3.58 | 15.59 | 3.8% |
+| clone-02 | 15,185 | 3,795 | 59.3 | 14.8 | 3.91 | 18.19 | 5.5% |
+| clone-03 | 17,152 | 4,287 | 67.0 | 16.8 | 3.58 | 15.59 | 3.8% |
+| clone-04 | 12,261 | 3,064 | 47.9 | 12.0 | 5.02 | 21.81 | 5.2% |
+| clone-05 | 12,443 | 3,109 | 48.6 | 12.2 | 4.87 | 21.77 | 4.6% |
+| clone-06 | 12,929 | 3,231 | 50.5 | 12.6 | 4.62 | 21.25 | 4.7% |
+| clone-07 | 17,554 | 4,387 | 68.6 | 17.1 | 3.52 | 15.25 | 7.4% |
+| clone-08 | 15,445 | 3,860 | 60.3 | 15.1 | 3.82 | 18.05 | 5.6% |
+| clone-09 | 14,919 | 3,728 | 58.3 | 14.6 | 4.00 | 18.43 | 5.4% |
+| clone-10 | 22,241 | 5,559 | 86.9 | 21.7 | 2.73 | 12.18 | 5.0% |
+| clone-11 | 21,535 | 5,382 | 84.1 | 21.0 | 2.87 | 12.36 | 5.0% |
+| clone-12 | 12,650 | 3,161 | 49.4 | 12.4 | 4.79 | 21.47 | 4.6% |
+
+**Totals across all 12 VMs, running at once:** about 191,000 read IOPS and 48,000 write IOPS, roughly 239,000 IOPS in total. That is about 935 MiB/s, split into 748 read and 187 write.
+
+**What it shows**
+- **Stable over 12 hours:** Each VM's IOPS varied by only 3.8% to 7.4% around its average. No VM stalled or dropped to zero. The lowest 20-second window on any VM was about 58% of that VM's average.
+- **Uneven between VMs:** clone-10 and clone-11 were fastest, at about 22k read IOPS each. clone-01, -03 and -07 were about 17k. clone-04, -05, -06 and -12 were slowest, at about 12-13k each, with roughly 80% higher write latency than the fastest pair. I haven't checked why. It could be the node each VM ran on or the multipath paths, but that is a guess.
+- **Latency spikes:** Rare. The worst 20-second average was 44 ms for writes on clone-12 and 38 ms for reads on the same VM. On most VMs the worst window stayed under about 35 ms.
+- **Disk saturated:** The guest disk showed 100% utilisation on all 12 VMs, so these numbers are the maximum each VM got under this load.
+
+**Limitations:** I left out the per-IO tail latency (99th percentile) because my script mixed up the units. I can add it if you need it. This was one run, so I can't say anything about behaviour during a failover. I don't know whether you caused any failures or path changes while it ran.
+
+The helper scripts are in `C:\workfolder\witness\`, and each VM still has its raw logs in `/home/centos/metro/`.
