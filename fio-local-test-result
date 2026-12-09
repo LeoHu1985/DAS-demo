@@ -1,0 +1,33 @@
+The fio test finished on all 12 VMs, and each log has about 2,160 twenty-second samples, which is the full 12 hours on the new 35G `/dev/vdd` disk. The numbers below are 20-second averages and cover the whole run, so the latency figures are window averages, not per-IO values.
+
+**Per-VM results**
+
+| VM | Read IOPS | Write IOPS | Read BW (MiB/s) | Write BW (MiB/s) | Read lat (ms) | Write lat (ms) | IOPS variation (CV) |
+|---|---|---|---|---|---|---|---|
+| clone-01 | 19,635 | 4,907 | 76.7 | 19.2 | 5.14 | 5.60 | 6.2% |
+| clone-02 | 19,220 | 4,803 | 75.1 | 18.8 | 5.26 | 5.69 | 5.7% |
+| clone-03 | 19,622 | 4,904 | 76.7 | 19.2 | 5.15 | 5.60 | 6.2% |
+| clone-04 | 12,054 | 3,012 | 47.1 | 11.8 | 8.46 | 8.90 | 8.1% |
+| clone-05 | 19,211 | 4,801 | 75.0 | 18.8 | 5.26 | 5.70 | 5.7% |
+| clone-06 | 19,275 | 4,817 | 75.3 | 18.8 | 5.24 | 5.67 | 5.5% |
+| clone-07 | 12,054 | 3,012 | 47.1 | 11.8 | 8.46 | 8.90 | 8.1% |
+| clone-08 | 19,694 | 4,922 | 76.9 | 19.2 | 5.13 | 5.57 | 6.0% |
+| clone-09 | 12,215 | 3,053 | 47.7 | 11.9 | 8.36 | 8.81 | 9.1% |
+| clone-10 | 19,286 | 4,820 | 75.3 | 18.8 | 5.24 | 5.66 | 5.5% |
+| clone-11 | 12,219 | 3,054 | 47.7 | 11.9 | 8.36 | 8.81 | 9.1% |
+| clone-12 | 19,587 | 4,895 | 76.5 | 19.1 | 5.16 | 5.61 | 6.3% |
+
+**Totals across all 12 VMs, running at once:** about 204,000 read IOPS and 51,000 write IOPS, roughly 255,000 IOPS in total. That is about 996 MiB/s, split into 797 read and 199 write.
+
+**What it shows**
+- **Two groups:** Eight VMs ran at about 19.2-19.7k read IOPS and 4.8-4.9k write IOPS. clone-04, -07, -09 and -11 ran at about 12.1-12.2k read and 3.0k write, around 37% lower, with roughly 60% higher latency. Within each group the VMs are nearly identical.
+- **Stable all night:** IOPS varied by 5.5% to 9.1% around each average. No VM stalled or dropped to zero. The slow group varied a little more than the fast group.
+- **Tight latency:** The worst 20-second average was about 7 ms on the fast VMs and about 13 ms on the slow ones. The fio summaries show a 99th-percentile completion latency of roughly 20 ms for the fast VMs and 23-24 ms for the slow ones. I read those from the text output and the units look like microseconds, but I haven't confirmed that.
+
+**Compared with the first run (on `/dev/vdc`)**
+- **Total throughput:** Slightly higher, about 255k IOPS against 239k.
+- **Spread between VMs:** Much smaller. The first run ranged from 12k to 22k read IOPS, with write latency of 12-22 ms. This run's write latency is 5.6-8.9 ms, and no window reached the 25-44 ms peaks seen before.
+- **The slow VMs changed:** clone-04 was slow in both runs. clone-05, -06 and -12 were slow last time but are fast now. clone-07, -09 and -11 are slow now but weren't before. So the slowness doesn't follow a particular VM.
+- **Different disk:** I can't say why the two runs differ, because the disk is different. I haven't checked which node each VM ran on, which could be one explanation for the slow group.
+
+All 12 VMs still have their raw logs in `/home/centos/local/`. The `oc` login on the jump host had expired, so I logged in again to read the logs.
